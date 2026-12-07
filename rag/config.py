@@ -10,9 +10,8 @@ import os
 # Where the source documents live.
 DATA_DIR = os.getenv("DATA_DIR", "data")
 
-# Chunking.
-CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "900"))        # characters
-CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "150"))
+# Chunking (characters). Documents are split on paragraph/sentence boundaries.
+CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "900"))
 
 # Retrieval.
 TOP_K = int(os.getenv("TOP_K", "4"))
