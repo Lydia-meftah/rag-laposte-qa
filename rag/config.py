@@ -29,7 +29,7 @@ LLM_PROVIDER = os.getenv("LLM_PROVIDER", "hf").lower()
 #   hf     -> a model served by the Hugging Face Inference API
 #   openai -> an OpenAI chat model
 #   azure  -> the *deployment name* of your Azure OpenAI chat model
-LLM_MODEL = os.getenv("LLM_MODEL", "meta-llama/Llama-3.2-3B-Instruct")
+LLM_MODEL = os.getenv("LLM_MODEL", "Qwen/Qwen2.5-7B-Instruct")
 
 # Azure OpenAI settings (only used when LLM_PROVIDER == "azure").
 AZURE_OPENAI_ENDPOINT = os.getenv("AZURE_OPENAI_ENDPOINT", "")
