@@ -1,0 +1,7 @@
+gradio>=4.44
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+huggingface_hub>=0.25
+numpy>=1.26
+# Optional, only needed for the OpenAI / Azure OpenAI providers:
+openai>=1.40
