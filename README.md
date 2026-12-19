@@ -6,6 +6,9 @@ cloud : il tourne en local / sur Hugging Face avec des modèles open-source, et
 bascule sur **Azure OpenAI + Azure AI Search** par simple configuration.
 
 **Démo en ligne :** https://huggingface.co/spaces/lylyze/rag-laposte-qa
+(app directe, plein écran : https://lylyze-rag-laposte-qa.static.hf.space)
+
+![Démo — recherche sémantique sur des documents publics du groupe La Poste](docs/demo.jpg)
 
 ## Ce que ça montre
 
