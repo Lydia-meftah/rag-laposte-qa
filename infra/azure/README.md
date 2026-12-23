@@ -1,7 +1,7 @@
 # Déploiement Azure
 
-Ce dossier décrit comment faire tourner le même pipeline RAG sur Azure, en
-remplaçant le modèle local et l'index FAISS par des services managés.
+Ce dossier décrit l'architecture Azure visée pour ce projet. Pour l'instant,
+seule la génération avec Azure OpenAI est branchée dans le code.
 
 ## Architecture cible
 
@@ -52,8 +52,8 @@ az containerapp up \
   --env-vars LLM_PROVIDER=azure LLM_MODEL=gpt-4o-mini
 ```
 
-## Note
+## Ce qui reste à faire
 
-La démo publique (Hugging Face Spaces) utilise un modèle open-source et FAISS
-pour rester gratuite. Le code est structuré pour que le passage à Azure se fasse
-uniquement par configuration (`LLM_PROVIDER=azure`), sans réécrire la logique.
+Aujourd'hui, `LLM_PROVIDER=azure` ne change que la génération. Pour arriver à
+l'architecture ci-dessus, il faut encore brancher les embeddings Azure et
+remplacer FAISS par Azure AI Search dans `rag/index.py`.

@@ -1,33 +1,18 @@
-# RAG — Assistant documentaire La Poste (Azure-ready)
+# RAG sur les documents publics de La Poste
 
-Pipeline **RAG** (Retrieval-Augmented Generation) de questions-réponses sur un
-corpus de documents **publics** du groupe La Poste. Le code est pensé pour le
-cloud : il tourne en local / sur Hugging Face avec des modèles open-source, et
-bascule sur **Azure OpenAI + Azure AI Search** par simple configuration.
+On pose une question sur le groupe La Poste, l'application cherche les passages utiles dans un petit corpus de documents publics et répond en citant ses sources.
 
-**Démo en ligne :** https://huggingface.co/spaces/lylyze/rag-laposte-qa
-(app directe, plein écran : https://lylyze-rag-laposte-qa.static.hf.space)
+Démo : https://huggingface.co/spaces/lylyze/rag-laposte-qa
 
-![Démo — recherche sémantique sur des documents publics du groupe La Poste](docs/demo.jpg)
+![Capture de la démo](docs/demo.jpg)
 
-## Ce que ça montre
+## Fonctionnement
 
-- Chaîne RAG complète : ingestion → *chunking* → embeddings → index vectoriel
-  → recherche sémantique → génération ancrée dans les sources.
-- **Réponses citées** : chaque réponse renvoie les documents sources utilisés.
-- **Architecture *provider-swappable*** : le même code fonctionne avec un modèle
-  local (Hugging Face) ou avec Azure OpenAI, choisi par variable d'environnement.
-- **Infrastructure as Code** : déploiement Azure décrit en Bicep
-  (`infra/azure/`).
+1. `rag/ingest.py` découpe les documents par paragraphe (ou par phrase si le paragraphe est trop long), sans couper les mots.
+2. `rag/index.py` calcule les embeddings avec sentence-transformers et les range dans un index FAISS.
+3. `rag/pipeline.py` récupère les 4 passages les plus proches et les donne au modèle, qui doit répondre uniquement à partir de ces extraits.
 
-## Architecture
-
-```
-            ingestion            embeddings           génération
- data/*.md ──────────▶ chunks ──────────▶ index ──────────▶ réponse citée
-                                  (FAISS en local /         (HF en local /
-                                   Azure AI Search)          Azure OpenAI)
-```
+Si le modèle ne répond pas, l'application renvoie directement les passages trouvés.
 
 ## Lancer en local
 
@@ -36,43 +21,22 @@ pip install -r requirements.txt
 python app.py        # http://localhost:7860
 ```
 
-Par défaut, la génération utilise l'API d'inférence Hugging Face
-(`LLM_PROVIDER=hf`). Les embeddings sont calculés localement avec
-`sentence-transformers` — aucune clé payante n'est nécessaire.
+Les embeddings tournent en local. La génération passe par l'API Hugging Face.
 
-## Basculer sur Azure
+## Changer de modèle
+
+Le fournisseur se choisit avec `LLM_PROVIDER` : `hf` (par défaut), `openai` ou `azure`. Pour Azure OpenAI :
 
 ```bash
 export LLM_PROVIDER=azure
 export AZURE_OPENAI_ENDPOINT="https://<resource>.openai.azure.com/"
 export AZURE_OPENAI_API_KEY="<clé>"
-export LLM_MODEL="gpt-4o-mini"   # nom du déploiement chat Azure OpenAI
+export LLM_MODEL="gpt-4o-mini"   # nom du déploiement
 ```
 
-Provisionnement et déploiement complets : **[`infra/azure/`](infra/azure/)**
-(Bicep + Azure Container Apps).
+## Limites
 
-## Structure
-
-```
-app.py              # démo Gradio (point d'entrée du Space)
-rag/
-  config.py         # configuration (provider, chunking, retrieval)
-  ingest.py         # chargement + découpage des documents
-  index.py          # embeddings + index vectoriel FAISS
-  pipeline.py       # recherche + génération (hf / openai / azure)
-data/               # corpus public La Poste (synthèses + sources)
-infra/azure/        # déploiement Azure (Bicep, guide)
-```
-
-## Corpus et sources
-
-Le corpus (`data/`) est constitué de synthèses factuelles rédigées à partir de
-documents publics du groupe La Poste (Rapport intégré 2024, Essentiel 2025,
-politique climat, communiqués), avec la source indiquée dans chaque fichier.
-Il sert de base de connaissances à la démonstration.
-
-## Stack
-
-`Python` · `sentence-transformers` · `FAISS` · `Hugging Face` · `Gradio` ·
-`Azure OpenAI` · `Azure AI Search` · `Bicep`
+- Seule la génération bascule sur Azure. Les embeddings et la recherche restent en local avec FAISS.
+- `infra/azure/` contient un fichier Bicep qui prévoit aussi Azure AI Search, mais le code Python ne l'utilise pas encore.
+- Le corpus est petit : 5 fiches de synthèse écrites à partir de documents publics (Rapport intégré 2024, Essentiel 2025, politique climat, communiqués). La source est indiquée dans chaque fiche.
+- Les tests couvrent le découpage, pas la qualité des réponses.
