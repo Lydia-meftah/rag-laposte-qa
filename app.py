@@ -31,7 +31,7 @@ demo = gr.ChatInterface(
     description=(
         "Pose une question sur le groupe La Poste. Les réponses sont générées "
         "à partir d'un corpus de documents publics, avec citation des sources. "
-        "Pipeline RAG *Azure-ready* (voir le dépôt GitHub)."
+        "Le code est sur GitHub."
     ),
     examples=EXAMPLES,
     theme="soft",
